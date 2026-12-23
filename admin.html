@@ -1,0 +1,13 @@
+<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Manage posts</title>
+<body style="font:17px sans-serif;max-width:600px;margin:auto;padding:20px"><h1>Manage posts</h1><input id="k" type="password" placeholder="Admin password"> <button id="go">Show</button><div id="out"></div>
+<script>
+const out=document.getElementById('out'),h=()=>({'x-admin-key':document.getElementById('k').value});
+async function load(){
+  const r=await fetch('/api/board?admin',{headers:h()});if(!r.ok){out.textContent='Wrong password, or the board isn’t set up.';return}
+  const items=await r.json();out.textContent=items.length?'':'No posts yet.';
+  items.forEach(i=>{const d=document.createElement('p');d.style.whiteSpace='pre-wrap';d.textContent=`${i.hidden?'TAKEN DOWN. ':''}${i.parent?'Reply':i.type} (up ${i.up}, down ${i.down}) from ${i.name}: ${i.title||''}\n${i.text}\n`;
+    for(const[label,method]of[...(i.hidden?[['Restore','PATCH']]:[]),['Delete','DELETE']]){const b=document.createElement('button');b.textContent=label;b.onclick=async()=>{await fetch('/api/board',{method,headers:h(),body:JSON.stringify({id:i.id})});load()};d.append(b,' ')}
+    out.append(d)});
+}
+document.getElementById('go').onclick=load;
+</script>
